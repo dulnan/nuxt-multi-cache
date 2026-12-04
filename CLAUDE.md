@@ -58,6 +58,14 @@ timers and I/O throw, and they don't run timers after the response has been
 sent, which is why the cache tag invalidation delay is always 0 for
 `cloudflare*` presets.
 
+`test/cases/nitro-v3` is skipped unless `TEST_NITRO_V3` is set. It needs Nuxt
+4.7 or higher and the `nitro` package (Nitro v3), which are not in the lockfile
+(`npm install --no-save nuxt@4.7.1 nitro@3.0.261103-rc`, as the `nitro-v3` CI
+job does). Nuxt builds with Nitro v3 because the fixture's `package.json` lists
+`nitro`. Nitro v3 is not supported yet (the server doesn't start with the route
+cache enabled), so the fixture only checks the build warnings and that the
+component and data cache hit.
+
 ## Architecture
 
 ### Build side (`src/module.ts`, `src/build/`)
