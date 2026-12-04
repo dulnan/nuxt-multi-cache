@@ -42,3 +42,28 @@ jobs:
         run: |
           npm run dev:build
           npm run test:ci
+
+  # Nitro v3 is not supported yet: This only checks that an app with the
+  # component cache and the data cache builds and runs with it. The versions
+  # are not in the lockfile, Nuxt selects Nitro v3 because the package.json of
+  # the fixture lists the nitro package.
+  nitro-v3:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm install --no-save nuxt@4.7.1 nitro@3.0.261103-rc
+          npm run dev:prepare
+
+      - name: Vitest
+        run: |
+          TEST_NITRO_V3=1 TZ=utc npx vitest run test/cases/nitro-v3
