@@ -6,6 +6,7 @@ import { createPageWithoutHydration, sleep } from './__helpers__'
 import purgeAll from './__helpers__/purgeAll'
 import getRouteCacheItems from './__helpers__/getRouteCacheItems'
 import purgeTags from './__helpers__/purgeTags'
+import waitForRouteCacheItems from './__helpers__/waitForRouteCacheItems'
 
 vi.mock('#nuxt-multi-cache/config', () => {
   return {
@@ -49,7 +50,7 @@ describe('Caching with the file system driver', () => {
   test('loads the server options from the server dir', async () => {
     await purgeAll()
     await createPageWithoutHydration('/cachedPageFromDisk', 'de')
-    const items = await getRouteCacheItems()
+    const items = await waitForRouteCacheItems(1)
 
     // The cache key prefix is defined in the server options. The playground
     // has no app directory, so this also covers the "classic" folder structure.
@@ -60,6 +61,7 @@ describe('Caching with the file system driver', () => {
     await purgeAll()
     const page1 = await createPageWithoutHydration('/cachedPageFromDisk', 'en')
     const text1 = await page1.locator('#random-number').innerText()
+    await waitForRouteCacheItems(1)
     const page2 = await createPageWithoutHydration('/cachedPageFromDisk', 'en')
     const text2 = await page2.locator('#random-number').innerText()
 
@@ -70,6 +72,9 @@ describe('Caching with the file system driver', () => {
     const page3 = await createPageWithoutHydration('/cachedPageFromDisk', 'en')
     const text3 = await page3.locator('#random-number').innerText()
     expect(text3).to.not.equal(text1)
+
+    // So that the route isn't stored during the next test, after its purge.
+    await waitForRouteCacheItems(1)
   })
 
   test('correctly returns a cached component', async () => {
@@ -92,8 +97,7 @@ describe('Caching with the file system driver', () => {
   test('correctly invalidates by tag for FS cache items', async () => {
     await purgeAll()
     await createPageWithoutHydration('/cachedPageFromDisk', 'en')
-    const data1 = await getRouteCacheItems()
-    expect(data1).toHaveLength(1)
+    await waitForRouteCacheItems(1)
     await purgeTags('test_tag')
     await sleep(1000)
 
